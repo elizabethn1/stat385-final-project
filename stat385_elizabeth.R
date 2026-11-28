@@ -130,7 +130,7 @@ table(test_data$Biodegradable)
 
 
 
-# Q1 - Logistic Regression
+## Q1 - Logistic Regression
 logit_model <- glm(
   Biodegradable ~ .,
   data = train_data,
@@ -142,10 +142,6 @@ logit_step <- step(
   direction = "both",
   trace = FALSE
 )
-
-summary(logit_step)
-
-head(logit_probs)
 
 logit_probs <- predict(
   logit_step,
@@ -164,14 +160,22 @@ logit_pred <- factor(
   levels = levels(test_data$Biodegradable)
 )
 
-confusionMatrix(
+logit_cm <- confusionMatrix(
   logit_pred,
-  test_data$Biodegradable
+  test_data$Biodegradable,
+  positive = "RB"
 )
 
+logit_cm
+
+logit_accuracy <- logit_cm$overall["Accuracy"]
+logit_precision <- logit_cm$byClass["Precision"]
+logit_recall <- logit_cm$byClass["Recall"]
+logit_f1 <- logit_cm$byClass["F1"]
 
 
-## Q1 - LDA
+
+# Q1 - LDA
 library(MASS)
 
 lda_model <- lda(
@@ -184,11 +188,146 @@ lda_pred <- predict(
   newdata = test_data
 )
 
-confusionMatrix(
+lda_cm <- confusionMatrix(
   lda_pred$class,
   test_data$Biodegradable,
   positive = "RB"
 )
+
+lda_cm
+
+lda_accuracy <- lda_cm$overall["Accuracy"]
+lda_precision <- lda_cm$byClass["Precision"]
+lda_recall <- lda_cm$byClass["Recall"]
+lda_f1 <- lda_cm$byClass["F1"]
+
+
+
+## Q1 - KNN
+preProc <- preProcess(
+  train_data[, -42],
+  method = c("center", "scale")
+)
+
+train_scaled <- predict(
+  preProc,
+  train_data[, -42]
+)
+
+test_scaled <- predict(
+  preProc,
+  test_data[, -42]
+)
+
+set.seed(123)
+
+knn_fit <- train(
+  x = train_scaled,
+  y = train_data$Biodegradable,
+  method = "knn",
+  tuneGrid = data.frame(
+    k = c(3, 5, 7, 9, 11, 15)
+  ),
+  trControl = trainControl(
+    method = "cv",
+    number = 10
+  )
+)
+
+knn_fit # chose k=9
+
+knn_pred <- predict(
+  knn_fit,
+  newdata = test_scaled
+)
+
+knn_cm <- confusionMatrix(
+  knn_pred,
+  test_data$Biodegradable,
+  positive = "RB"
+)
+
+knn_cm
+
+knn_accuracy <- knn_cm$overall["Accuracy"]
+knn_precision <- knn_cm$byClass["Precision"]
+knn_recall <- knn_cm$byClass["Recall"]
+knn_f1 <- knn_cm$byClass["F1"]
+
+
+
+## Q1 - Classification Tree
+library(rpart)
+
+# Fit tree
+tree_model <- rpart(
+  Biodegradable ~ .,
+  data = train_data,
+  method = "class"
+)
+
+# Examine cp table
+printcp(tree_model) # Smallest error is CP = 0.01, xerror = 0.48772
+
+tree_pruned <- prune(
+  tree_model,
+  cp = 0.010000
+)
+
+tree_pred <- predict(
+  tree_pruned,
+  test_data,
+  type = "class"
+)
+
+tree_cm <- confusionMatrix(
+  tree_pred,
+  test_data$Biodegradable,
+  positive = "RB"
+)
+
+tree_cm
+
+tree_accuracy <- tree_cm$overall["Accuracy"]
+tree_precision <- tree_cm$byClass["Precision"]
+tree_recall <- tree_cm$byClass["Recall"]
+tree_f1 <- tree_cm$byClass["F1"]
+
+
+
+# Q1 - Random Forest
+library(randomForest)
+
+set.seed(123)
+
+rf_model <- randomForest(
+  Biodegradable ~ .,
+  data = train_data,
+  ntree = 500,
+  importance = TRUE
+)
+
+rf_pred <- predict(
+  rf_model,
+  newdata = test_data
+)
+
+rf_cm <- confusionMatrix(
+  rf_pred,
+  test_data$Biodegradable,
+  positive = "RB"
+)
+
+rf_cm
+
+rf_accuracy <- rf_cm$overall["Accuracy"]
+rf_precision <- rf_cm$byClass["Precision"]
+rf_recall <- rf_cm$byClass["Recall"]
+rf_f1 <- rf_cm$byClass["F1"]
+
+
+
+
 
 
 
