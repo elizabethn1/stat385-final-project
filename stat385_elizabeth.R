@@ -122,8 +122,80 @@ table(test_data$Biodegradable)
 
 
 # Methods that Elizabeth will do for Question 1:
-# Logistic regression
+# Logistic Regression
 # LDA
 # KNN
 # Classification Tree
 # Random Forest
+
+
+
+# Q1 - Logistic Regression
+logit_model <- glm(
+  Biodegradable ~ .,
+  data = train_data,
+  family = binomial
+)
+
+logit_step <- step(
+  logit_model,
+  direction = "both",
+  trace = FALSE
+)
+
+summary(logit_step)
+
+head(logit_probs)
+
+logit_probs <- predict(
+  logit_step,
+  newdata = test_data,
+  type = "response"
+)
+
+logit_pred <- ifelse(
+  logit_probs > 0.5,
+  "RB",
+  "NRB"
+)
+
+logit_pred <- factor(
+  logit_pred,
+  levels = levels(test_data$Biodegradable)
+)
+
+confusionMatrix(
+  logit_pred,
+  test_data$Biodegradable
+)
+
+
+
+## Q1 - LDA
+library(MASS)
+
+lda_model <- lda(
+  Biodegradable ~ .,
+  data = train_data
+)
+
+lda_pred <- predict(
+  lda_model,
+  newdata = test_data
+)
+
+confusionMatrix(
+  lda_pred$class,
+  test_data$Biodegradable,
+  positive = "RB"
+)
+
+
+
+
+
+
+
+
+
+
