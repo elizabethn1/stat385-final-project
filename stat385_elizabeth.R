@@ -65,7 +65,7 @@ biodeg$Biodegradable <- factor(biodeg$Biodegradable)
 str(biodeg$Biodegradable)
 table(biodeg$Biodegradable)
 # NRB  RB 
-# 699 356 
+# 699 356
 prop.table(table(biodeg$Biodegradable))
 # NRB = 66.3%
 # RB = 33.7%
@@ -93,6 +93,106 @@ ggplot(biodeg,
     x = "Class",
     y = "Count"
   )
+
+
+
+
+# Boxplots to show how predictors vary widely in scale
+ranges <- data.frame(
+  Variable = names(biodeg)[1:41],
+  Min = sapply(biodeg[,1:41], min),
+  Max = sapply(biodeg[,1:41], max)
+)
+
+ranges$Range <- ranges$Max - ranges$Min
+
+ranges[order(ranges$Range, decreasing = TRUE), ]
+
+library(tidyr)
+library(ggplot2)
+
+scale_plot <- biodeg[, c(
+  "Me",
+  "LOC",
+  "F03_CN",
+  "SdO",
+  "nCIR"
+)]
+
+scale_long <- pivot_longer(
+  scale_plot,
+  cols = everything(),
+  names_to = "Variable",
+  values_to = "Value"
+)
+
+ggplot(scale_long,
+       aes(x = Variable,
+           y = Value)) +
+  geom_boxplot(fill = "steelblue") +
+  facet_wrap(~ Variable,
+             scales = "free_y") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  ) +
+  labs(
+    title = "Selected Predictors Vary Widely in Scale",
+    x = "",
+    y = "Value"
+  )
+
+
+
+# Histogram to show the distribution of sparse predictors
+zero_pct <- sapply(
+  biodeg[, 1:41],
+  function(x) mean(x == 0) * 100
+)
+
+zero_df <- data.frame(
+  PercentZero = zero_pct
+)
+
+ggplot(
+  zero_df,
+  aes(x = PercentZero)
+) +
+  geom_histogram(
+    bins = 10,
+    fill = "steelblue",
+    color = "black"
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 15, by = 1)
+  ) +
+  labs(
+    title = "Distribution of Sparsity Across Molecular Descriptors",
+    x = "Percent of Zero Values",
+    y = "Number of Descriptors"
+  ) +
+  theme_minimal()
+
+
+
+# Histograms of 3 representative skewed predictors
+par(mfrow = c(1,3))
+
+hist(biodeg$nArNO2,
+     main = "nArNO2",
+     xlab = "",
+     col = "steelblue")
+
+hist(biodeg$nX,
+     main = "nX",
+     xlab = "",
+     col = "steelblue")
+
+hist(biodeg$nArCOOR,
+     main = "nArCOOR",
+     xlab = "",
+     col = "steelblue")
 
 
 
@@ -265,7 +365,6 @@ knn_f1 <- knn_cm$byClass["F1"]
 
 
 
-
 ## Q1 - Classification Tree
 library(rpart)
 
@@ -312,7 +411,6 @@ tree_accuracy <- tree_cm$overall["Accuracy"]
 tree_precision <- tree_cm$byClass["Precision"]
 tree_recall <- tree_cm$byClass["Recall"]
 tree_f1 <- tree_cm$byClass["F1"]
-
 
 
 
