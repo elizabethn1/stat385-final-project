@@ -210,6 +210,13 @@ train_index <- createDataPartition(
 train_data <- biodeg[train_index, ]
 test_data  <- biodeg[-train_index, ]
 
+# Majority-class baseline accuracy
+baseline_accuracy <- max(
+  prop.table(table(test_data$Biodegradable))
+)
+
+baseline_accuracy
+
 dim(train_data)
 dim(test_data)
 
@@ -363,6 +370,37 @@ knn_precision <- knn_cm$byClass["Precision"]
 knn_recall <- knn_cm$byClass["Recall"]
 knn_f1 <- knn_cm$byClass["F1"]
 
+# Plot for KNN Tuning
+knn_results <- data.frame(
+  k = c(3,5,7,9,11,15),
+  Accuracy = c(
+    0.8614846,
+    0.8602801,
+    0.8532353,
+    0.8615266,
+    0.8603641,
+    0.8532773
+  )
+)
+
+library(ggplot2)
+
+ggplot(knn_results,
+       aes(x = k, y = Accuracy)) +
+  geom_line() +
+  geom_point(size = 3) +
+  geom_point(
+    data = subset(knn_results, k == 9),
+    color = "red",
+    size = 4
+  ) +
+  labs(
+    title = "KNN Tuning Results",
+    x = "Number of Neighbors (k)",
+    y = "Cross-Validation Accuracy"
+  ) +
+  theme_minimal()
+
 
 
 ## Q1 - Classification Tree
@@ -411,6 +449,16 @@ tree_accuracy <- tree_cm$overall["Accuracy"]
 tree_precision <- tree_cm$byClass["Precision"]
 tree_recall <- tree_cm$byClass["Recall"]
 tree_f1 <- tree_cm$byClass["F1"]
+
+# Classification tree plot
+library(rpart.plot)
+
+rpart.plot(
+  tree_pruned,
+  type = 2,
+  extra = 104,
+  fallen.leaves = TRUE
+)
 
 
 
