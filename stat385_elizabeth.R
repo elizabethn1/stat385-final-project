@@ -64,7 +64,7 @@ biodeg$Biodegradable <- factor(biodeg$Biodegradable)
 
 str(biodeg$Biodegradable)
 table(biodeg$Biodegradable)
-# NRB  RB 
+# NRB  RB 3
 # 699 356
 prop.table(table(biodeg$Biodegradable))
 # NRB = 66.3%
@@ -85,15 +85,24 @@ sum(is.na(biodeg))
 # Class distribution plot
 library(ggplot2)
 
-ggplot(biodeg,
-       aes(x = Biodegradable)) +
+ggplot(biodeg, aes(x = Biodegradable)) +
   geom_bar(fill = "steelblue") +
+  geom_text(
+    stat = "count",
+    aes(label = paste0(
+      after_stat(count),
+      " (",
+      round(after_stat(count / sum(count) * 100), 1),
+      "%)"
+    )),
+    vjust = -0.5
+  ) +
   labs(
     title = "Distribution of Biodegradability Classes",
     x = "Class",
     y = "Count"
-  )
-
+  ) +
+  expand_limits(y = max(table(biodeg$Biodegradable)) * 1.12)
 
 
 
@@ -174,25 +183,36 @@ ggplot(
   ) +
   theme_minimal()
 
+# Print out the most sparse predictors
+sort(zero_pct, decreasing = TRUE)
 
 
-# Histograms of 3 representative skewed predictors
-par(mfrow = c(1,3))
+
+# Histograms of representative skewed predictors
+par(mfrow = c(1, 3))
 
 hist(biodeg$nArNO2,
      main = "nArNO2",
-     xlab = "",
-     col = "steelblue")
+     xlab = "Value",
+     ylab = "Frequency",
+     col = "steelblue",
+     breaks = 10)
 
 hist(biodeg$nX,
      main = "nX",
-     xlab = "",
-     col = "steelblue")
+     xlab = "Value",
+     ylab = "Frequency",
+     col = "steelblue",
+     breaks = 10)
 
 hist(biodeg$nArCOOR,
      main = "nArCOOR",
-     xlab = "",
-     col = "steelblue")
+     xlab = "Value",
+     ylab = "Frequency",
+     col = "steelblue",
+     breaks = 10)
+
+par(mfrow = c(1, 1))
 
 
 
@@ -238,6 +258,9 @@ table(test_data$Biodegradable)
 
 
 ## Q1 - Logistic Regression
+# Set the seed
+set.seed(123)
+
 # Fit logistic regression using the training data
 logit_model <- glm(
   Biodegradable ~ .,
@@ -257,6 +280,10 @@ logit_step2 <- update(
   logit_step,
   . ~ . - nN_N
 )
+
+# Examine the final model
+summary(logit_step2)
+formula(logit_step2)
 
 # Calculate predicted probabilities for the test data
 logit_probs2 <- predict(
@@ -287,17 +314,26 @@ logit_cm2 <- confusionMatrix(
 
 logit_cm2
 
-# Save performance metrics
+# Performance metrics
 logit_accuracy <- logit_cm2$overall["Accuracy"]
+logit_accuracy
 logit_precision <- logit_cm2$byClass["Precision"]
+logit_precision
 logit_recall <- logit_cm2$byClass["Recall"]
+logit_recall
 logit_f1 <- logit_cm2$byClass["F1"]
+logit_f1
+
+
 
 
 
 # Q1 - LDA
 # Load the package containing LDA
 library(MASS)
+
+# Set the seed
+set.seed(123)
 
 # Fit the LDA model using the training data
 lda_model <- lda(
@@ -329,6 +365,7 @@ lda_f1 <- lda_cm$byClass["F1"]
 
 
 ## Q1 - KNN
+# Set the seed
 set.seed(123)
 
 # Fit the KNN model using the training data
@@ -405,6 +442,8 @@ ggplot(knn_results,
 
 ## Q1 - Classification Tree
 library(rpart)
+
+set.seed(123)
 
 # Fit classification tree
 tree_model <- rpart(
@@ -504,8 +543,46 @@ varImpPlot(rf_model)
 
 
 
+# Compare model performance
+performance_table <- data.frame(
+  Model = c(
+    "Logistic Regression",
+    "LDA",
+    "KNN",
+    "Classification Tree",
+    "Random Forest"
+  ),
+  Accuracy = c(
+    logit_accuracy,
+    lda_accuracy,
+    knn_accuracy,
+    tree_accuracy,
+    rf_accuracy
+  ),
+  Precision = c(
+    logit_precision,
+    lda_precision,
+    knn_precision,
+    tree_precision,
+    rf_precision
+  ),
+  Recall = c(
+    logit_recall,
+    lda_recall,
+    knn_recall,
+    tree_recall,
+    rf_recall
+  ),
+  F1 = c(
+    logit_f1,
+    lda_f1,
+    knn_f1,
+    tree_f1,
+    rf_f1
+  )
+)
 
-
+performance_table
 
 
 
