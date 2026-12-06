@@ -64,7 +64,7 @@ biodeg$Biodegradable <- factor(biodeg$Biodegradable)
 
 str(biodeg$Biodegradable)
 table(biodeg$Biodegradable)
-# NRB  RB 3
+# NRB  RB
 # 699 356
 prop.table(table(biodeg$Biodegradable))
 # NRB = 66.3%
@@ -216,7 +216,7 @@ par(mfrow = c(1, 1))
 
 
 
-# Data preparation AKA split into training and test sets
+# Split data into training and test sets
 set.seed(123)
 
 library(caret)
@@ -248,16 +248,7 @@ table(test_data$Biodegradable)
 
 
 
-# Methods that Elizabeth will do for Question 1:
-# Logistic Regression
-# LDA
-# KNN
-# Classification Tree
-# Random Forest
-
-
-
-## Q1 - Logistic Regression
+## Logistic Regression
 # Set the seed
 set.seed(123)
 
@@ -328,7 +319,7 @@ logit_f1
 
 
 
-# Q1 - LDA
+## LDA
 # Load the package containing LDA
 library(MASS)
 
@@ -340,6 +331,9 @@ lda_model <- lda(
   Biodegradable ~ .,
   data = train_data
 )
+
+# Display LDA model results
+lda_model
 
 # Predict the classes of the test observations
 lda_pred <- predict(
@@ -358,19 +352,23 @@ lda_cm
 
 # Save performance metrics
 lda_accuracy <- lda_cm$overall["Accuracy"]
+lda_accuracy
 lda_precision <- lda_cm$byClass["Precision"]
+lda_precision
 lda_recall <- lda_cm$byClass["Recall"]
+lda_recall
 lda_f1 <- lda_cm$byClass["F1"]
+lda_f1
 
 
 
-## Q1 - KNN
+## KNN
 # Set the seed
 set.seed(123)
 
 # Fit the KNN model using the training data
 knn_fit <- train(
-  x = train_data[, -42],
+  x = train_data[, names(train_data) != "Biodegradable"],
   y = train_data$Biodegradable,
   method = "knn",
   preProcess = c("center", "scale"),
@@ -389,7 +387,7 @@ knn_fit
 # Predict test observations
 knn_pred <- predict(
   knn_fit,
-  newdata = test_data[, -42]
+  newdata = test_data[, names(test_data) != "Biodegradable"]
 )
 
 # Evaluate model
@@ -403,27 +401,18 @@ knn_cm
 
 # Save performance metrics
 knn_accuracy <- knn_cm$overall["Accuracy"]
+knn_accuracy
 knn_precision <- knn_cm$byClass["Precision"]
+knn_precision
 knn_recall <- knn_cm$byClass["Recall"]
+knn_recall
 knn_f1 <- knn_cm$byClass["F1"]
+knn_f1
 
 # Plot for KNN Tuning
-knn_results <- data.frame(
-  k = c(3,5,7,9,11,15),
-  Accuracy = c(
-    0.8614846,
-    0.8602801,
-    0.8532353,
-    0.8615266,
-    0.8603641,
-    0.8532773
-  )
-)
+knn_results <- knn_fit$results
 
-library(ggplot2)
-
-ggplot(knn_results,
-       aes(x = k, y = Accuracy)) +
+ggplot(knn_results, aes(x = k, y = Accuracy)) +
   geom_line() +
   geom_point(size = 3) +
   geom_point(
@@ -440,7 +429,7 @@ ggplot(knn_results,
 
 
 
-## Q1 - Classification Tree
+## Classification Tree
 library(rpart)
 
 set.seed(123)
@@ -449,7 +438,11 @@ set.seed(123)
 tree_model <- rpart(
   Biodegradable ~ .,
   data = train_data,
-  method = "class"
+  method = "class",
+  control = rpart.control(
+    cp = 0,
+    xval = 10
+  )
 )
 
 # Examine complexity parameter table
@@ -485,9 +478,13 @@ tree_cm
 
 # Save performance metrics
 tree_accuracy <- tree_cm$overall["Accuracy"]
+tree_accuracy
 tree_precision <- tree_cm$byClass["Precision"]
+tree_precision
 tree_recall <- tree_cm$byClass["Recall"]
+tree_recall
 tree_f1 <- tree_cm$byClass["F1"]
+tree_f1
 
 # Classification tree plot
 library(rpart.plot)
@@ -501,7 +498,7 @@ rpart.plot(
 
 
 
-## Q1 - Random Forest
+## Random Forest
 library(randomForest)
 
 set.seed(123)
@@ -513,6 +510,8 @@ rf_model <- randomForest(
   ntree = 500,
   importance = TRUE
 )
+
+rf_model$mtry
 
 # Predict test observations
 rf_pred <- predict(
@@ -531,9 +530,13 @@ rf_cm
 
 # Save performance metrics
 rf_accuracy <- rf_cm$overall["Accuracy"]
+rf_accuracy
 rf_precision <- rf_cm$byClass["Precision"]
+rf_precision
 rf_recall <- rf_cm$byClass["Recall"]
+rf_recall
 rf_f1 <- rf_cm$byClass["F1"]
+rf_f1
 
 # Examine variable importance
 importance(rf_model)
