@@ -4,7 +4,16 @@ Group Members:
 - Elizabeth Ng
 - Pihu Patel
 
-Questions
+Questions:
 1. Can the 41 molecular descriptors be used to accurately classify a chemical as ready biodegradable (RB) or not ready biodegradable (NRB), and which statistical or machine-learning method gives the best classification performance? (assigned to Elizabeth)
 2. Which molecular descriptors are most important for predicting biodegradability? (assigned to Pihu)
 
+Contributions:
+Initial set-up - Elizabeth
+EDA - Elizabeth
+Data preparation - Elizabeth
+Logistic Regression - Elizabeth
+LDA - Elizabeth
+KNN - Elizabeth
+Classification Tree - Elizabeth
+Random Forest - Pihu
